@@ -1,0 +1,40 @@
+workflows:
+  android-debug-apk:
+    name: Android Debug APK (Cheap Plan) - Flutter
+    instance_type: linux
+    max_build_duration: 120
+    environment:
+      flutter: stable
+      groups:
+        - default
+    scripts:
+      - name: Flutter pub get
+        script: |
+          flutter --version
+          flutter pub get
+      - name: Build debug APK
+        script: |
+          flutter build apk --debug
+    artifacts:
+      - build/app/outputs/flutter-apk/app-debug.apk
+
+  android-release-aab:
+    name: Android Release AAB (Signed) - Flutter
+    instance_type: linux
+    max_build_duration: 120
+    environment:
+      flutter: stable
+      android_signing:
+        - nutriwalk_keystore
+    scripts:
+      - name: Flutter pub get
+        script: |
+          flutter pub get
+      - name: Build release AAB
+        script: |
+          flutter build appbundle --release
+    artifacts:
+      - build/app/outputs/bundle/release/app-release.aab
+
+# Use android-debug-apk first (no keystore).
+# For Play Store: upload keystore in Codemagic named `nutriwalk_keystore`, then run android-release-aab.
